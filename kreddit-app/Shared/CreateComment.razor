@@ -1,0 +1,48 @@
+@using kreddit_app.Data;
+@inject ApiService apiService
+
+<div>
+    <br/>
+    <h3>Write a comment</h3>
+    <input placeholder="Dit navn" type="input" id="username" @bind-value="username"/>
+    <input placeholder="Content" type="input" id="content" @bind-value="content"/>
+    <button id="createPostButton" type="button" @onclick="CreateNewComment">Post comment</button>
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <p style="color:red">@errorMessage</p>
+    }
+</div>
+
+@code {
+
+    // PostId is passed in from the parent component. See how in PostItem.razor.
+    [Parameter]
+    public int PostId { get; set; }
+    [Parameter]
+    public EventCallback OnCommentCreated { get; set; }
+    private string? username;
+    private string? content;
+    private async void CreateNewComment()
+    {
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            errorMessage = "Skriv dit navn.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            errorMessage = "Skriv en kommentar.";
+            return;
+        }
+        errorMessage = null;
+        await apiService.CreateComment(content, PostId, username);
+        username = "";
+        content = "";
+
+        if (OnCommentCreated.HasDelegate)
+        {
+            await OnCommentCreated.InvokeAsync();
+        }
+    }
+    private string? errorMessage;
+}
